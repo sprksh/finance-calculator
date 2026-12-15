@@ -24,6 +24,7 @@ class RatioCalculator:
         benchmark_nav_df = self._load(benchmark_nav_dataframe)
         self.combo_nav_df = self._merge(self_nav_df, benchmark_nav_df)
         self.beta_cache = None
+        self.beta_window = None
 
     @staticmethod
     def _load(data,):
@@ -87,7 +88,7 @@ class RatioCalculator:
         beta = covariance(returns, benchmark returns) / variance(benchmark returns)
         also excel cov(a, b) = b.cov(a) in pandas
         """
-        if self.beta_cache is not None:
+        if self.beta_cache is not None and self.beta_window == window:
             return self.beta_cache
 
         df = self.combo_nav_df.copy()
@@ -96,6 +97,7 @@ class RatioCalculator:
         df["beta"] = df["cov"] / df["var"]
         df = df.filter(["beta"])
         self.beta_cache = df
+        self.beta_window = window
         return df
 
     def get_upside_capture(self, window):
